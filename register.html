@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - FlipPlay</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-xl p-8 shadow-xl">
+        <h1 class="text-2xl font-bold text-indigo-400 mb-1">Daftar Akun</h1>
+        <p class="text-slate-400 text-sm mb-6">Buat akun FlipPlay baru untuk mulai mengoleksi media.</p>
+
+        <div id="global-error" class="hidden mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/50 text-red-400 text-sm"></div>
+        <div id="global-success" class="hidden mb-4 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/50 text-emerald-400 text-sm"></div>
+
+        <form id="register-form" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Nama Lengkap</label>
+                <input type="text" name="name" placeholder="Nama kamu" required
+                    class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                <p id="error-name" class="text-red-400 text-xs mt-1"></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Email</label>
+                <input type="email" name="email" placeholder="contoh@email.com" required
+                    class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                <p id="error-email" class="text-red-400 text-xs mt-1"></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1">Password</label>
+                <input type="password" name="password" placeholder="Minimal 6 karakter" required
+                    class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                <p id="error-password" class="text-red-400 text-xs mt-1"></p>
+            </div>
+
+            <button type="submit" id="submit-btn"
+                class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed">
+                Daftar
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-slate-400 mt-6">
+            Sudah punya akun?
+            <a href="login.html" class="text-indigo-400 hover:underline">Masuk di sini</a>
+        </p>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const form = event.target;
+            const submitBtn = document.getElementById('submit-btn');
+            const globalError = document.getElementById('global-error');
+            const globalSuccess = document.getElementById('global-success');
+
+            globalError.classList.add('hidden');
+            globalSuccess.classList.add('hidden');
+            document.querySelectorAll('[id^="error-"]').forEach(el => el.textContent = '');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Mendaftarkan...';
+
+            try {
+                const payload = {
+                    name: form.name.value,
+                    email: form.email.value,
+                    password: form.password.value,
+                };
+
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify(payload),
+                });
+
+                const result = await response.json();
+
+                if (response.status === 422 && result.errors) {
+                    Object.entries(result.errors).forEach(([field, messages]) => {
+                        const el = document.getElementById(`error-${field}`);
+                        if (el) el.textContent = messages[0];
+                    });
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'Registrasi gagal.');
+                }
+
+                globalSuccess.textContent = 'Registrasi berhasil! Mengalihkan ke halaman login...';
+                globalSuccess.classList.remove('hidden');
+                form.reset();
+
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+            } catch (error) {
+                globalError.textContent = error.message;
+                globalError.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Daftar';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio - FlipPlay</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="text-xl font-bold text-indigo-400">FlipPlay</a>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    Creator Studio
+                </span>
+            </div>
+
+            <div class="flex items-center gap-4 text-sm">
+                <a href="index.html" class="text-slate-300 hover:text-white transition">Lihat Katalog</a>
+                <span id="user-info" class="text-slate-400"></span>
+                <button id="logout-btn" onclick="logout()"
+                    class="px-3 py-1.5 rounded-lg bg-red-600/20 text-red-400 border border-red-500/40 hover:bg-red-600/30 transition">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Kolom Kiri: Form Tambah / Edit Media -->
+        <section class="lg:col-span-1">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 sticky top-24">
+                <h2 id="form-title" class="text-lg font-bold mb-1">Tambah Konten Baru</h2>
+                <p class="text-slate-400 text-xs mb-5">Unggah poster menggunakan FormData ke API Creator.</p>
+
+                <div id="form-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+
+                <form id="media-form" class="space-y-4">
+                    <input type="hidden" id="edit-id" value="">
+
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1">Judul Media</label>
+                        <input type="text" name="judul" id="input-judul" placeholder="Contoh: Harry Potter"
+                            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                        <p id="error-judul" class="text-red-400 text-xs mt-1"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1">Tipe</label>
+                        <select name="tipe" id="input-tipe" onchange="toggleTipeFields()"
+                            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                            <option value="film">Film</option>
+                            <option value="serial">Serial</option>
+                        </select>
+                        <p id="error-tipe" class="text-red-400 text-xs mt-1"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1">Genre</label>
+                        <input type="text" name="genre" id="input-genre" placeholder="Contoh: Fantasy, Action"
+                            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                        <p id="error-genre" class="text-red-400 text-xs mt-1"></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm text-slate-300 mb-1">Tahun Rilis</label>
+                            <input type="number" name="tahun_rilis" id="input-tahun" placeholder="2001"
+                                class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                            <p id="error-tahun_rilis" class="text-red-400 text-xs mt-1"></p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-slate-300 mb-1">Rating (0–10)</label>
+                            <input type="number" step="0.1" min="0" max="10" name="rating" id="input-rating" placeholder="8.5"
+                                class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                            <p id="error-rating" class="text-red-400 text-xs mt-1"></p>
+                        </div>
+                    </div>
+
+                    <div id="field-durasi">
+                        <label class="block text-sm text-slate-300 mb-1">Durasi (Menit)</label>
+                        <input type="number" name="durasi_menit" id="input-durasi" placeholder="152"
+                            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                        <p id="error-durasi_menit" class="text-red-400 text-xs mt-1"></p>
+                    </div>
+
+                    <div id="field-episode" class="hidden">
+                        <label class="block text-sm text-slate-300 mb-1">Jumlah Episode</label>
+                        <input type="number" name="jumlah_episode" id="input-episode" placeholder="12"
+                            class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                        <p id="error-jumlah_episode" class="text-red-400 text-xs mt-1"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm text-slate-300 mb-1">File Poster (Gambar)</label>
+                        <input type="file" name="poster" id="input-poster" accept="image/*"
+                            class="w-full text-sm text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
+                        <p class="text-slate-500 text-xs mt-1">Opsional saat edit (kosongkan jika tidak ganti poster).</p>
+                        <p id="error-poster" class="text-red-400 text-xs mt-1"></p>
+                    </div>
+
+                    <div class="flex gap-2 pt-2">
+                        <button type="submit" id="submit-btn"
+                            class="flex-1 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            Simpan Konten
+                        </button>
+                        <button type="button" id="cancel-edit-btn" onclick="resetForm()"
+                            class="hidden px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm transition">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Kolom Kanan: Tabel Daftar Konten -->
+        <section class="lg:col-span-2">
+            <h2 class="text-lg font-bold mb-1">Daftar Konten FlipPlay</h2>
+            <p class="text-slate-400 text-xs mb-4">Kelola konten yang tampil di halaman utama.</p>
+
+            <div id="status-message" class="hidden mb-4 p-3 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 text-sm"></div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-slate-800/70 text-slate-300 text-xs uppercase">
+                        <tr>
+                            <th class="px-4 py-3">Poster</th>
+                            <th class="px-4 py-3">Judul</th>
+                            <th class="px-4 py-3">Tipe</th>
+                            <th class="px-4 py-3">Tahun</th>
+                            <th class="px-4 py-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="media-table-body" class="divide-y divide-slate-800"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        // ==========================================
+        // 1. ROUTE GUARD (Wajib Login & Role Creator)
+        // ==========================================
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('userRole');
+        const userName = localStorage.getItem('userName');
+
+        if (!token) {
+            alert('Silakan login terlebih dahulu untuk mengakses Creator Studio.');
+            window.location.href = 'login.html';
+        } else if (role !== 'creator') {
+            alert('Akses ditolak! Halaman Creator Studio hanya untuk role creator.');
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('user-info').textContent = `${userName || 'Creator'} (${role})`;
+
+        let mediaCache = [];
+
+        // ==========================================
+        // 2. LOGOUT
+        // ==========================================
+        async function logout() {
+            const btn = document.getElementById('logout-btn');
+            btn.disabled = true;
+            btn.textContent = 'Keluar...';
+
+            try {
+                await apiFetch('/auth/logout', { method: 'POST' });
+            } catch (error) {
+                console.warn('Logout warning:', error.message);
+            } finally {
+                localStorage.removeItem('token');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userId');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // ==========================================
+        // 3. HELPER PESAN, TOGGLE TIPE & VALIDASI
+        // ==========================================
+        function toggleTipeFields() {
+            const tipe = document.getElementById('input-tipe').value;
+            const fieldDurasi = document.getElementById('field-durasi');
+            const fieldEpisode = document.getElementById('field-episode');
+
+            if (tipe === 'film') {
+                fieldDurasi.classList.remove('hidden');
+                fieldEpisode.classList.add('hidden');
+            } else {
+                fieldDurasi.classList.add('hidden');
+                fieldEpisode.classList.remove('hidden');
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('[id^="error-"]').forEach(el => el.textContent = '');
+            const alertEl = document.getElementById('form-alert');
+            alertEl.classList.add('hidden');
+            alertEl.textContent = '';
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertEl = document.getElementById('form-alert');
+            alertEl.textContent = message;
+            alertEl.className = type === 'success'
+                ? 'mb-4 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/50 text-emerald-400 text-sm'
+                : 'mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/50 text-red-400 text-sm';
+        }
+
+        function showFieldErrors(errors) {
+            Object.entries(errors).forEach(([field, messages]) => {
+                const el = document.getElementById(`error-${field}`);
+                if (el) el.textContent = messages[0];
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('media-form').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('form-title').textContent = 'Tambah Konten Baru';
+            document.getElementById('submit-btn').textContent = 'Simpan Konten';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            toggleTipeFields();
+            clearErrors();
+        }
+
+        // ==========================================
+        // 4. AMBIL DAFTAR MEDIA (GET)
+        // ==========================================
+        async function loadMedia() {
+            const tbody = document.getElementById('media-table-body');
+            const statusEl = document.getElementById('status-message');
+
+            statusEl.textContent = 'Memuat data konten...';
+            statusEl.classList.remove('hidden');
+            tbody.innerHTML = '';
+
+            try {
+                const result = await apiFetch('/creator/media');
+                mediaCache = Array.isArray(result) ? result : (result.data || []);
+
+                if (mediaCache.length === 0) {
+                    statusEl.textContent = 'Belum ada konten. Silakan tambahkan konten pertama kamu.';
+                    return;
+                }
+
+                statusEl.classList.add('hidden');
+
+                tbody.innerHTML = mediaCache.map(item => {
+                    const title = item.judul || item.title || '-';
+                    const type = item.tipe || item.type || '-';
+                    const year = item.tahun_rilis || item.release_year || '-';
+                    const img = item.poster_url || item.file_url || '';
+
+                    return `
+                        <tr class="hover:bg-slate-800/40">
+                            <td class="px-4 py-3">
+                                ${img
+                                    ? `<a href="${img}" target="_blank"><img src="${img}" alt="${title}" class="w-12 h-16 object-cover rounded bg-slate-800"></a>`
+                                    : `<div class="w-12 h-16 rounded bg-slate-800 flex items-center justify-center text-[10px] text-slate-500">N/A</div>`
+                                }
+                            </td>
+                            <td class="px-4 py-3 font-medium text-white">${title}</td>
+                            <td class="px-4 py-3 uppercase text-xs text-indigo-300">${type}</td>
+                            <td class="px-4 py-3 text-slate-400">${year}</td>
+                            <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                                <button onclick="startEdit(${item.id})"
+                                    class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-xs transition">
+                                    Edit
+                                </button>
+                                <button onclick="deleteMedia(${item.id}, '${title.replace(/'/g, "\\'")}')"
+                                    class="px-2.5 py-1 rounded bg-red-500/20 text-red-400 hover:bg-red-500/30 text-xs transition">
+                                    Hapus
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                if (error.status === 403) {
+                    statusEl.textContent = 'Akses ditolak (403): Kamu bukan creator.';
+                } else {
+                    statusEl.textContent = `Gagal memuat konten: ${error.message}`;
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. TAMBAH (POST) & UPDATE (PATCH via Spoofing)
+        // ==========================================
+        document.getElementById('media-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            clearErrors();
+
+            const form = event.target;
+            const editId = document.getElementById('edit-id').value;
+            const submitBtn = document.getElementById('submit-btn');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+
+            try {
+                const formData = new FormData(form);
+                let endpoint = '/creator/media';
+
+                if (editId) {
+                    formData.append('_method', 'PATCH');
+                    endpoint = `/creator/media/${editId}`;
+                }
+
+                await apiFetch(endpoint, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                showAlert(editId ? 'Konten berhasil diperbarui!' : 'Konten baru berhasil ditambahkan!', 'success');
+                resetForm();
+                loadMedia();
+            } catch (error) {
+                if (error.status === 422 && error.body?.errors) {
+                    showFieldErrors(error.body.errors);
+                } else if (error.status === 403) {
+                    showAlert('Akses ditolak (403): Kamu tidak punya izin creator.', 'error');
+                } else {
+                    showAlert(`Gagal menyimpan: ${error.message}`, 'error');
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = editId ? 'Update Konten' : 'Simpan Konten';
+            }
+        });
+
+        function startEdit(id) {
+            const item = mediaCache.find(m => m.id === id);
+            if (!item) return;
+
+            clearErrors();
+            document.getElementById('edit-id').value = item.id;
+            document.getElementById('input-judul').value = item.judul || item.title || '';
+            document.getElementById('input-tipe').value = item.tipe || 'film';
+            document.getElementById('input-genre').value = item.genre || '';
+            document.getElementById('input-tahun').value = item.tahun_rilis || item.release_year || '';
+            document.getElementById('input-rating').value = item.rating ?? '';
+            document.getElementById('input-durasi').value = item.durasi_menit ?? '';
+            document.getElementById('input-episode').value = item.jumlah_episode ?? '';
+            toggleTipeFields();
+
+            document.getElementById('form-title').textContent = `Edit Konten #${item.id}`;
+            document.getElementById('submit-btn').textContent = 'Update Konten';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 6. HAPUS KONTEN (DELETE)
+        // ==========================================
+        async function deleteMedia(id, title) {
+            const confirmed = confirm(`Yakin ingin menghapus "${title}"? Tindakan ini tidak bisa dibatalkan.`);
+            if (!confirmed) return;
+
+            try {
+                await apiFetch(`/creator/media/${id}`, { method: 'DELETE' });
+                loadMedia();
+            } catch (error) {
+                if (error.status === 403) {
+                    alert('Akses ditolak (403): Kamu tidak punya izin menghapus konten.');
+                } else if (error.status === 404) {
+                    alert('Konten tidak ditemukan, mungkin sudah terhapus.');
+                    loadMedia();
+                } else {
+                    alert(`Gagal menghapus: ${error.message}`);
+                }
+            }
+        }
+
+        toggleTipeFields();
+        loadMedia();
+    </script>
+</body>
+</html>
